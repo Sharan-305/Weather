@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AeroWeather - Premium Weather Dashboard</title>
+    <!-- Google Fonts: Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Main Style Sheet -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="theme-default">
+    <!-- Main Redesigned Layout Wrapper -->
+    <div class="dashboard-wrapper">
+        
+        <!-- Left Focus Panel: Main Weather & Skyline -->
+        <section class="panel-left">
+            <!-- Left Panel Header: Controls & Pinboard -->
+            <div class="left-header">
+                <div class="brand">
+                    <svg class="brand-logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <path d="M17.5 19A3.5 3.5 0 0 0 21 15.5c0-2.79-2.54-4.5-5-4.5-.42 0-.83.07-1.22.2A5 5 0 0 0 5 13c0 .34.03.68.1 1a4.5 4.5 0 0 0 2.4 8" />
+                        <path d="M12 2v3m0 14v3M4.93 4.93l2.12 2.12m9.9 9.9l2.12 2.12M2 12h3m14 0h3M4.93 19.07l2.12-2.12m9.9-9.9l2.12-2.12" opacity="0.4" />
+                    </svg>
+                    <h1>Aero<span>Weather</span></h1>
+                </div>
+
+                <div class="left-controls">
+                    <button class="left-control-btn" id="openFavoritesBtn" title="Saved Locations" aria-label="Open saved locations">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                        </svg>
+                        <span class="fav-badge" id="favBadge">0</span>
+                    </button>
+                    
+                    <button class="left-control-btn" id="locateBtn" title="Get weather for current location" aria-label="Locate me">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <circle cx="12" cy="12" r="3"></circle>
+                            <line x1="12" y1="1" x2="12" y2="4"></line>
+                            <line x1="12" y1="20" x2="12" y2="23"></line>
+                            <line x1="1" y1="12" x2="4" y2="12"></line>
+                            <line x1="20" y1="12" x2="23" y2="12"></line>
+                        </svg>
+                    </button>
+
+                    <div class="unit-toggle" id="unitToggle" role="button" tabindex="0" title="Switch units" aria-label="Toggle Temperature Unit">
+                        <span class="unit unit-c active">°C</span>
+                        <span class="unit unit-f">°F</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Search Wrapper -->
+            <div class="search-section" id="searchWrapper">
+                <form class="search-form" id="searchForm" autocomplete="off">
+                    <div class="search-input-container">
+                        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg>
+                        <input type="text" id="searchInput" placeholder="Search city..." autocomplete="off" aria-label="Search city">
+                        <button type="button" class="clear-btn" id="clearSearchBtn" aria-label="Clear search" style="display: none;">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <line x1="18" y1="6" x2="6" y2="18"></line>
+                                <line x1="6" y1="6" x2="18" y2="18"></line>
+                            </svg>
+                        </button>
+                    </div>
+                </form>
+                <ul class="suggestions-list" id="suggestionsList" role="listbox" aria-label="City suggestions"></ul>
+            </div>
+
+            <!-- Current Core Weather Details -->
+            <div class="left-main-weather" id="leftMainWeather" style="display: none;">
+                <div class="city-info">
+                    <div class="city-name-wrapper">
+                        <h2 id="cityName">New York</h2>
+                        <button class="favorite-toggle-btn" id="favoriteToggle" aria-label="Save city to favorites" title="Pin city">
+                            <svg class="star-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                            </svg>
+                        </button>
+                    </div>
+                    <p id="countryState">USA, NY</p>
+                    <p id="currentDate">Today, 20 June</p>
+                </div>
+
+                <div class="current-temp-block">
+                    <div class="temp-display">
+                        <span id="currentTemp">27</span><span class="deg-sym">°</span>
+                    </div>
+                    <div class="weather-state-wrapper">
+                        <span id="weatherIconPlaceholder" class="weather-state-icon"></span>
+                        <span id="weatherDescription" class="weather-state-text">Sunny</span>
+                    </div>
+                </div>
+
+                <!-- Left Panel Min/Max & Local Coordinates -->
+                <div class="left-footer-stats">
+                    <div class="footer-stat">
+                        <span class="stat-label">Min / Max</span>
+                        <span class="stat-value"><span id="tempMin">19°</span> / <span id="tempMax">28°</span></span>
+                    </div>
+                    <div class="footer-stat">
+                        <span class="stat-label">Location Coords</span>
+                        <span class="stat-value" id="cityCoords">40.71, -74.00</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Vector Skyline Dynamic SVG Graphic -->
+            <div class="skyline-graphic-container" id="skylineGraphic">
+                <!-- SVG graphic loaded dynamically in app.js matching weather code -->
+            </div>
+        </section>
+
+        <!-- Right Main Dashboard: Charts, Highlights, Lists -->
+        <main class="panel-right">
+            
+            <!-- Welcome Header -->
+            <div class="right-welcome-header">
+                <div>
+                    <h2>Welcome to AeroWeather!</h2>
+                    <p>Check out today's real-time weather information and forecasts.</p>
+                </div>
+                <div class="avatar-container">
+                    <div class="avatar-ring">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="12" cy="7" r="4"></circle>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
+            <!-- General Status / Loader Screen -->
+            <div class="loading-overlay" id="loadingOverlay">
+                <div class="spinner-container">
+                    <div class="spinner"></div>
+                    <p>Loading real-time metrics...</p>
+                </div>
+            </div>
+
+            <!-- Error Banner Card -->
+            <div class="error-container card-glass" id="errorContainer" style="display: none;">
+                <div class="error-content">
+                    <div class="error-icon-wrapper">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <line x1="12" y1="8" x2="12" y2="12"></line>
+                            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                        </svg>
+                    </div>
+                    <h3 id="errorTitle">Connection Timed Out</h3>
+                    <p id="errorMsg">Failed to load real-time weather. Please check your network connection.</p>
+                    <button class="retry-btn" id="errorRetryBtn">Try Again</button>
+                </div>
+            </div>
+
+            <!-- Right Dashboard Contents -->
+            <div class="right-weather-content" id="rightWeatherContent" style="display: none;">
+                
+                <!-- Section 1: Upcoming Hours Spline Graph -->
+                <section class="upcoming-hours-card card-glass">
+                    <div class="card-header">
+                        <h3>Upcoming hours</h3>
+                        <div class="chart-legend">
+                            <span class="legend-item"><span class="legend-dot temp-dot"></span>Temperature</span>
+                            <span class="legend-item"><span class="legend-dot rain-dot"></span>Precipitation</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Dynamic Area/Line Spline Chart -->
+                    <div class="hourly-chart-container">
+                        <svg id="hourlyChart" viewBox="0 0 800 180" preserveAspectRatio="none">
+                            <!-- SVG elements drawn dynamically in app.js -->
+                        </svg>
+                    </div>
+                    
+                    <!-- Hourly labels / icon columns aligned with chart -->
+                    <div class="hourly-columns-container" id="hourlyForecastCols">
+                        <!-- Rendered in app.js -->
+                    </div>
+                </section>
+
+                <!-- Section 2: Highlights / Gauges Grid -->
+                <section class="highlights-section">
+                    <h3>More details of today's weather</h3>
+                    <div class="highlights-grid">
+                        
+                        <!-- 1. Humidity Card -->
+                        <div class="highlight-card card-glass" tabindex="0">
+                            <div class="card-title">
+                                <span>Humidity</span>
+                                <div class="highlight-icon icon-humidity">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>
+                                    </svg>
+                                </div>
+                            </div>
+                            <div class="card-value-wrapper">
+                                <span class="card-main-val" id="metricHumidity">82%</span>
+                                <span class="card-sub-val status-label text-blue" id="metricHumidityLabel">Normal</span>
+                            </div>
+                            <div class="segmented-progress-container">
+                                <div class="progress-segment-bar">
+                                    <div class="segment-fill" id="humidityProgress"></div>
+                                </div>
+                                <div class="progress-labels">
+                                    <span>good</span>
+                                    <span>normal</span>
+                                    <span>bad</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 2. Wind Gauge Card -->
+                        <div class="highlight-card card-glass" tabindex="0">
+                            <div class="card-title">
+                                <span>Wind Status</span>
+                                <div class="highlight-icon icon-wind">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"></path>
+                                    </svg>
+                                </div>
+                            </div>
+                            <!-- Circular dial / Gauge graphic -->
+                            <div class="wind-gauge-box">
+                                <div class="wind-gauge-visual">
+                                    <svg viewBox="0 0 100 60" class="gauge-arc-svg">
+                                        <path d="M 15 50 A 40 40 0 0 1 85 50" fill="none" stroke="rgba(255,255,255,0.06)" stroke-dasharray="3" stroke-width="6" stroke-linecap="round"></path>
+                                        <path d="M 15 50 A 40 40 0 0 1 85 50" fill="none" class="gauge-fill-path" id="windGaugeFill" stroke="var(--accent)" stroke-width="6" stroke-dasharray="110" stroke-dashoffset="110" stroke-linecap="round"></path>
+                                    </svg>
+                                    <div class="wind-gauge-pointer-wrap" id="windGaugePointerWrap">
+                                        <div class="wind-gauge-pointer"></div>
+                                    </div>
+                                    <div class="wind-gauge-inner">
+                                        <span class="wind-speed-text" id="metricWindSpeed">8</span>
+                                        <span class="wind-speed-unit" id="metricWindUnit">km/h</span>
+                                    </div>
+                                </div>
+                                <div class="wind-gauge-labels">
+                                    <span>0</span>
+                                    <span>20</span>
+                                    <span>40+</span>
+                                </div>
+                            </div>
+                            <div class="card-footer-desc text-center" id="metricWindDir">Direction: Northeast (45°)</div>
+                        </div>
+
+                        <!-- 3. Precipitation / Chance of Rain Card -->
+                        <div class="highlight-card card-glass" tabindex="0">
+                            <div class="card-title">
+                                <span>Precipitation</span>
+                                <div class="highlight-icon icon-precipitation">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M20 16.58A5 5 0 0 0 18 7h-1.26A8 8 0 1 0 4 15.25"></path>
+                                        <path d="M8 19v2M12 20v2M16 19v2"></path>
+                                    </svg>
+                                </div>
+                            </div>
+                            <div class="card-value-wrapper">
+                                <span class="card-main-val" id="metricPrecip">1.4 cm</span>
+                                <span class="card-sub-val" id="metricPrecipDesc">Precipitation today</span>
+                            </div>
+                            <div class="bubble-scale-container" id="precipBubbleScale">
+                                <!-- Dots indicators drawn by JS based on amount -->
+                            </div>
+                            <div class="card-footer-desc" id="metricPrecipChance">Chance of rain: 42%</div>
+                        </div>
+
+                        <!-- 4. UV Index Card -->
+                        <div class="highlight-card card-glass" tabindex="0">
+                            <div class="card-title">
+                                <span>UV Index</span>
+                                <div class="highlight-icon icon-uv">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <circle cx="12" cy="12" r="5"></circle>
+                                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                                    </svg>
+                                </div>
+                            </div>
+                            <div class="card-value-wrapper">
+                                <span class="card-main-val" id="metricUVIndex">4</span>
+                                <span class="card-sub-val status-label text-orange" id="metricUVLabel">Medium</span>
+                            </div>
+                            <!-- Segmented Dots scale from mockup -->
+                            <div class="uv-segmented-dots-container">
+                                <div class="uv-dots" id="uvDotsList">
+                                    <span class="uv-dot"></span>
+                                    <span class="uv-dot"></span>
+                                    <span class="uv-dot"></span>
+                                    <span class="uv-dot"></span>
+                                    <span class="uv-dot"></span>
+                                    <span class="uv-dot"></span>
+                                    <span class="uv-dot"></span>
+                                    <span class="uv-dot"></span>
+                                    <span class="uv-dot"></span>
+                                    <span class="uv-dot"></span>
+                                </div>
+                                <div class="uv-dots-labels">
+                                    <span>0-2</span>
+                                    <span>3-5</span>
+                                    <span>6-7</span>
+                                    <span>8-10</span>
+                                    <span>11+</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 5. Feels Like Card -->
+                        <div class="highlight-card card-glass" tabindex="0">
+                            <div class="card-title">
+                                <span>Feels Like</span>
+                                <div class="highlight-icon icon-feels-like">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"></path>
+                                    </svg>
+                                </div>
+                            </div>
+                            <div class="card-value-wrapper">
+                                <span class="card-main-val" id="metricFeelsLike">30°</span>
+                                <span class="card-sub-val" id="metricFeelsLikeDesc">Wind chill is absent</span>
+                            </div>
+                            <div class="linear-progress-box">
+                                <div class="progress-bar-linear">
+                                    <div class="progress-fill-linear" id="feelsLikeLinearFill"></div>
+                                </div>
+                                <div class="linear-labels" id="feelsLikeLinearLabels">
+                                    <span>0°</span>
+                                    <span>25°</span>
+                                    <span>50°</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 6. Sunrise & Sunset Trajectory Card -->
+                        <div class="highlight-card card-glass" tabindex="0">
+                            <div class="card-title">
+                                <span>Sunrise & Sunset</span>
+                                <div class="highlight-icon icon-suncurve">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M12 2v2M4.93 4.93l1.41 1.41M1 12h2M19.07 4.93l-1.41 1.41M21 12h2M2 22h20M17 22a5 5 0 0 0-10 0"></path>
+                                    </svg>
+                                </div>
+                            </div>
+                            <!-- Trajectory Arc Illustration -->
+                            <div class="sun-arc-box">
+                                <div class="sun-arc-wrapper">
+                                    <svg viewBox="0 0 180 80" class="sun-trajectory-svg">
+                                        <!-- Horizon line -->
+                                        <line x1="10" y1="70" x2="170" y2="70" stroke="rgba(255,255,255,0.08)" stroke-width="2"></line>
+                                        <!-- Trajectory dashed arc path -->
+                                        <path d="M 20 70 A 70 70 0 0 1 160 70" fill="none" stroke="rgba(255,255,255,0.12)" stroke-dasharray="4,4" stroke-width="2" id="sunArcPath"></path>
+                                        <!-- Daytime dynamic highlighted path (drawn by app.js) -->
+                                        <path d="M 20 70 A 70 70 0 0 1 160 70" fill="none" stroke="var(--accent)" stroke-width="2.5" id="sunArcPassedPath" stroke-dasharray="220" stroke-dashoffset="220"></path>
+                                        <!-- Sun Node -->
+                                        <circle cx="20" cy="70" r="5" fill="#fbbf24" id="sunNode" class="sun-node-glow"></circle>
+                                    </svg>
+                                    <!-- Sunset / Sunrise floating values -->
+                                    <div class="sun-time-float sr-time" id="metricSunrise">06:45 AM</div>
+                                    <div class="sun-time-float ss-time" id="metricSunset">06:30 PM</div>
+                                </div>
+                                <div class="sun-arc-labels">
+                                    <span>Dawn <strong id="dawnTime">6:22 AM</strong></span>
+                                    <span>Dusk <strong id="duskTime">6:53 PM</strong></span>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </section>
+
+                <!-- Section 3: 7-Day Forecast Row Listing -->
+                <section class="daily-forecast-section card-glass">
+                    <div class="card-header">
+                        <h3>7-Day Forecast</h3>
+                    </div>
+                    <div class="daily-forecast-list" id="dailyForecastList">
+                        <!-- Row items populated in app.js -->
+                    </div>
+                </section>
+
+            </div>
+        </main>
+
+        <!-- Slide-out Saved Locations Drawer Panel -->
+        <aside class="favorites-drawer" id="favoritesDrawer">
+            <div class="drawer-overlay" id="drawerOverlay"></div>
+            <div class="drawer-content">
+                <div class="drawer-header">
+                    <h2>Saved Locations</h2>
+                    <button class="close-drawer-btn" id="closeFavoritesBtn" aria-label="Close drawer">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
+                    </button>
+                </div>
+                <div class="saved-cities-container" id="savedCitiesList">
+                    <!-- Loaded dynamically -->
+                    <div class="no-favorites-msg">
+                        <p>No saved locations yet. Click the star on any city to pin it here.</p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Floating Notifications toast container -->
+        <div class="toast-notification-container" id="toastContainer"></div>
+    </div>
+
+    <!-- Main Logic Script -->
+    <script src="app.js?v=3"></script>
+</body>
+</html>
